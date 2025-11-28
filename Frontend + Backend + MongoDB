@@ -1,0 +1,40 @@
+docker-compose.yml (root of repo)
+
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: mean-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    image: YOUR_DOCKERHUB_USERNAME/mean-backend:latest
+    container_name: mean-backend
+    restart: always
+    env_file:
+      - ./backend/.env
+    environment:
+      # Override or supplement .env as needed
+      MONGO_URI: "mongodb://mongo:27017/mean-crud-db"
+      NODE_ENV: "production"
+    depends_on:
+      - mongo
+    ports:
+      - "3000:3000"
+
+  frontend:
+    image: YOUR_DOCKERHUB_USERNAME/mean-frontend:latest
+    container_name: mean-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  mongo_data:
